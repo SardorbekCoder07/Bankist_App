@@ -150,23 +150,31 @@ window.addEventListener("DOMContentLoaded", () => {
 	exportBtn.addEventListener('click', () => {
 		const transactions = account.transactions
 		if (transactions.length > 0) {
-			let csvContent = "Date,Type,Amount,Currency\n"
-			transactions.forEach((tr) => {
-				csvContent += `${tr.date},${tr.type},${tr.amount},USD\n`
+			const escapeCsvValue = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
+			const csvRows = [
+				['Date', 'Type', 'Amount', 'Currency'],
+				...transactions.map((transaction) => [
+					transaction.date,
+					transaction.type,
+					transaction.amount,
+					'USD',
+				]),
+			]
+			const csvContent = '\uFEFF' + csvRows
+				.map((row) => row.map(escapeCsvValue).join(','))
+				.join('\r\n')
 
-				const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
-				const url = URL.createObjectURL(blob)
+			const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+			const url = URL.createObjectURL(blob)
+			const downloadLink = document.createElement('a')
 
-				const downloadLink = document.getElementById('csvDownloadLink')
-				downloadLink.href = url
-				downloadLink.download = "transactions.csv"
-				document.body.appendChild(downloadLink)
-				downloadLink.click()
-				document.body.removeChild(downloadLink)
+			downloadLink.href = url
+			downloadLink.download = "transactions.csv"
+			document.body.appendChild(downloadLink)
+			downloadLink.click()
+			downloadLink.remove()
 
-				setTimeout(() => URL.revokeObjectURL(url), 5000)
-				window.location.reload()
-			})
+			setTimeout(() => URL.revokeObjectURL(url), 5000)
 		} else {
 			Toastify({
 				text: "No transactions to export",
