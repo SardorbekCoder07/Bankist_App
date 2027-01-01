@@ -138,7 +138,7 @@ window.addEventListener("DOMContentLoaded", () => {
 		if (selectedValue === "date") {
 			account.transactions.sort((a, b) => {
 				return new Date(b.date).getTime() - new Date(a.date).getTime()
-				})
+			})
 		} else if (selectedValue === "amount") {
 			account.transactions.sort((a, b) => {
 				return b.amount - a.amount
@@ -162,7 +162,7 @@ window.addEventListener("DOMContentLoaded", () => {
 			]
 			const csvContent = '\uFEFF' + csvRows
 				.map((row) => row.map(escapeCsvValue).join(','))
-				.join('\\r\\n')
+				.join('\r\n')
 
 			const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
 			const url = URL.createObjectURL(blob)
